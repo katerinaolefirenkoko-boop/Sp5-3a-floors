@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Tower 🎄 — Houses, Rooms &amp; Ordinal Numbers</title>
+<style>
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; margin:0; }
+  body{
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background:#050d24; color:#eaf2ff; overflow:hidden;
+    -webkit-tap-highlight-color:transparent; user-select:none;
+  }
+
+  /* ---------------- SKY / NEW YORK BACKGROUND ---------------- */
+  #sky{ position:fixed; inset:0; z-index:0; overflow:hidden;
+        background:linear-gradient(180deg,#03081a 0%,#0a1a3d 35%,#14315e 65%,#1e4478 100%); }
+  #stars{ position:absolute; top:0; left:0; width:2px; height:2px; border-radius:50%; background:#fff; }
+  #moon{ position:absolute; right:8%; top:5%; width:72px; height:72px; border-radius:50%;
+         background:radial-gradient(circle at 35% 35%, #fffef0, #ffe9a8 60%, #ffd166);
+         box-shadow:0 0 60px 18px rgba(255,225,150,.35), 0 0 150px 70px rgba(255,210,120,.15); }
+  #skyline{ position:absolute; left:0; right:0; bottom:0; height:420px;
+            background:linear-gradient(to top,#050c1c 0%,#050c1c 10%,transparent 72%); }
+  .bg-b{ position:absolute; bottom:0; background-color:#0a1733;
+         background-image:radial-gradient(rgba(255,214,102,.75) 1.4px, transparent 1.6px);
+         background-size:12px 14px; }
+  #snow{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .flake{ position:absolute; top:-14px; border-radius:50%; background:#fff;
+          animation:fall linear infinite; }
+  @keyframes fall{ from{ transform:translate3d(0,-14px,0); } to{ transform:translate3d(22px,105vh,0); } }
+
+  /* ---------------- APP ---------------- */
+  #app{ position:relative; z-index:1; height:100vh; display:flex; flex-direction:column; }
+  header{ flex:0 0 auto; padding:8px 12px 6px; text-align:center; text-shadow:0 2px 10px rgba(0,0,0,.7); }
+  h1{ margin:0; font-size:20px; letter-spacing:.5px;
+      background:linear-gradient(90deg,#ffd166,#fff,#8ecbff,#ffd166);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter:drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+  #hint{ margin:2px 0 6px; font-size:12px; opacity:.85; }
+  #taskbar{ display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center;
+            background:rgba(10,25,55,.65); border:1px solid rgba(120,180,255,.4);
+            padding:5px 12px; border-radius:22px; font-size:12.5px; max-width:96vw; }
+  #task.ok{ color:#8ef7a5; font-weight:700; }
+  #taskBtn{ font:inherit; font-size:12px; font-weight:700; cursor:pointer; border:none;
+            border-radius:14px; padding:5px 12px; color:#08152e;
+            background:linear-gradient(#ffe066,#ffb703); box-shadow:0 2px 0 #c98700; }
+  #taskBtn:active{ transform:translateY(1px); box-shadow:0 1px 0 #c98700; }
+  #score{ font-size:12px; font-weight:800; color:#8ef7a5; letter-spacing:.4px;
+          background:rgba(74,222,128,.12); border:1px solid rgba(74,222,128,.45);
+          padding:2px 9px; border-radius:12px; }
+
+  #stage{ flex:1; overflow-y:auto; overflow-x:hidden; padding:4px 0 70px; scrollbar-width:thin; }
+  #stage::-webkit-scrollbar{ width:9px; }
+  #stage::-webkit-scrollbar-thumb{ background:rgba(120,180,255,.4); border-radius:8px; }
+
+  /* ---------------- BUILDING ---------------- */
+  #building{ width:min(440px, 96vw); margin:0 auto;
+             filter:drop-shadow(0 0 34px rgba(90,150,255,.35)); }
+
+  #roof{ position:relative; height:74px; }
+  #roof::before{ content:""; position:absolute; inset:0;
+                 background:linear-gradient(180deg,#33507f,#1c2f52);
+                 clip-path:polygon(0 100%, 50% 6%, 100% 100%); }
+  #roof::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:8px;
+                background:linear-gradient(#4a6ea8,#2a4472);
+                box-shadow:0 0 14px rgba(140,190,255,.6); }
+  .roof-star{ position:absolute; left:50%; top:-8px; transform:translateX(-50%);
+              font-size:26px; animation:twinkle 1.4s ease-in-out infinite alternate; z-index:2; }
+  @keyframes twinkle{ from{ opacity:.55; transform:translateX(-50%) scale(.92); }
+                      to  { opacity:1;   transform:translateX(-50%) scale(1.1); } }
+
+  #tower{ position:relative; background:#0d1b36; border-left:3px solid #2b4470;
+          border-right:3px solid #2b4470; }
+  #rows{ display:flex; flex-direction:column; }
+
+  .row{ display:grid; grid-template-columns:52px 1fr 76px; height:88px; }
+
+  .numcell{ display:flex; align-items:center; justify-content:center;
+            background:linear-gradient(90deg,#12243f,#1b3560);
+            border-right:1px solid rgba(255,255,255,.10);
+            border-bottom:1px solid rgba(0,0,0,.35); }
+  .num{ position:relative; width:42px; height:38px; border-radius:11px; cursor:pointer;
+        border:2px solid #7fb0ff; background:linear-gradient(#eaf3ff,#c7ddff);
+        color:#0b2a5b; font-weight:800; font-size:13px; font-family:inherit;
+        box-shadow:0 2px 0 #6b9ce0; transition:transform .1s, box-shadow .1s, background .2s; }
+  .num.small{ font-size:9px; line-height:1.05; letter-spacing:.2px; }
+  .num:hover{ transform:translateY(-2px); box-shadow:0 4px 10px rgba(120,180,255,.85); }
+  .num:active{ transform:translateY(1px); box-shadow:0 1px 0 #6b9ce0; }
+  .num.current{ background:linear-gradient(#ffe066,#ffb703); border-color:#ff9f1c;
+                box-shadow:0 0 16px #ffb703, 0 0 34px rgba(255,183,3,.6); }
+  .num.done{ border-color:#4ade80; }
+  .num.done::after{ content:"✓"; position:absolute; top:-6px; right:-6px;
+        width:14px; height:14px; border-radius:50%; background:#4ade80; color:#06331b;
+        font-size:10px; line-height:14px; text-align:center; font-weight:900;
+        box-shadow:0 0 8px rgba(74,222,128,.95); }
+
+  /* ---------------- ROOMS ---------------- */
+  .room{ position:relative; height:88px; overflow:hidden; cursor:pointer;
+         border-bottom:1px solid rgba(0,0,0,.18); }
+  .wall{ position:absolute; inset:0;
+         background:linear-gradient(180deg, var(--w1), var(--w2)); }
+  .flr{ position:absolute; left:0; right:0; bottom:0; height:20px;
+        background:linear-gradient(180deg, var(--f1), var(--f2)); }
+  .flr::before{ content:""; position:absolute; top:0; left:0; right:0; height:2px;
+                background:rgba(0,0,0,.16); }
+
+  .f{ position:absolute; display:block; pointer-events:none; }
+
+  .lights{ position:absolute; top:0; left:0; right:0; height:6px; z-index:5;
+           background-image:
+             radial-gradient(circle, #ff5252 1.6px, transparent 2px),
+             radial-gradient(circle, #ffd93d 1.6px, transparent 2px),
+             radial-gradient(circle, #4ade80 1.6px, transparent 2px),
+             radial-gradient(circle, #60a5fa 1.6px, transparent 2px);
+           background-size:17px 6px, 17px 6px, 17px 6px, 17px 6px;
+           background-position:0 0, 4px 0, 9px 0, 13px 0;
+           background-repeat:repeat-x;
+           animation:glow 2.4s ease-in-out infinite alternate; pointer-events:none; }
+  @keyframes glow{ from{ opacity:.5; } to{ opacity:1; } }
+
+  .char{ position:absolute; z-index:3; transform-origin:bottom center;
+         animation:bob 2.9s ease-in-out infinite; pointer-events:none; }
+  .room.active .char{ animation-duration:.85s; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2.5px); } }
+
+  .tag{ position:absolute; top:3px; right:4px; z-index:4;
+        font-size:9px; font-weight:800; letter-spacing:.2px;
+        padding:1px 6px; border-radius:9px; white-space:nowrap;
+        background:rgba(255,255,255,.92); color:#1b2c47;
+        box-shadow:0 1px 4px rgba(0,0,0,.3); pointer-events:none; }
+
+  .bubble{ position:absolute; top:5px; left:5px; max-width:58%; z-index:6;
+           background:#fff; color:#152a4d; border-radius:10px; padding:3px 8px;
+           font-size:10px; line-height:1.28; font-weight:600;
+           box-shadow:0 3px 10px rgba(0,0,0,.35);
+           opacity:0; transform:translateY(-8px) scale(.94);
+           transition:opacity .25s, transform .25s; pointer-events:none; }
+  .bubble.show{ opacity:1; transform:translateY(0) scale(1); }
+  .bubble b{ color:#b8455e; }
+
+  /* ---------------- ORDINAL QUIZ BUBBLE ---------------- */
+  .quiz{ position:absolute; inset:5px; z-index:20; border-radius:12px;
+         background:rgba(255,255,255,.975); border:2px solid #ffb703;
+         box-shadow:0 6px 20px rgba(0,0,0,.4);
+         display:none; flex-direction:column; justify-content:center; gap:3px;
+         padding:4px 8px; cursor:default; }
+  .quiz.show{ display:flex; animation:pop .25s ease-out; }
+  @keyframes pop{ from{ transform:scale(.88); opacity:0; } to{ transform:scale(1); opacity:1; } }
+
+  .qtitle{ font-size:10px; font-weight:800; color:#1b2c47; line-height:1.18; }
+  .qtitle b{ color:#c0392b; font-size:11px; }
+  .qrow{ display:flex; gap:4px; align-items:center; }
+  .qin{ flex:1; min-width:0; font:inherit; font-size:12px; font-weight:700;
+        padding:3px 7px; border-radius:7px; border:2px solid #7fb0ff; color:#0b2a5b;
+        background:#f5f9ff; outline:none; }
+  .qin::placeholder{ color:#9db4d0; font-weight:600; font-size:10.5px; }
+  .qin:focus{ border-color:#ffb703; box-shadow:0 0 0 2px rgba(255,183,3,.35); }
+  .qin.bad{ animation:shake .32s; border-color:#e63946 !important; background:#ffe9ec; }
+  @keyframes shake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-4px); }
+                    75%{ transform:translateX(4px); } }
+  .qbtn{ font:inherit; font-size:12px; font-weight:800; cursor:pointer; border:none;
+         border-radius:7px; width:30px; height:26px; flex:0 0 auto; color:#08152e;
+         background:linear-gradient(#8ef7a5,#4ade80); box-shadow:0 2px 0 #2f9e58; }
+  .qbtn:active{ transform:translateY(1px); box-shadow:0 1px 0 #2f9e58; }
+  .qhint{ font-size:11px; font-weight:900; color:#b8455e; letter-spacing:3px;
+          min-height:13px; line-height:1.15; }
+
+  .quiz.ok{ border-color:#4ade80; background:rgba(232,255,240,.98); }
+  .quiz.ok .qtitle{ color:#137a3f; font-size:12px; }
+  .quiz.ok .qtitle b{ color:#137a3f; }
+
+  /* ---------------- LIFT ---------------- */
+  #shaft{ position:absolute; top:0; right:0; bottom:0; width:76px; overflow:hidden;
+          background:repeating-linear-gradient(0deg,
+                    rgba(255,255,255,.07) 0 2px, transparent 2px 88px),
+                    rgba(6,16,36,.62);
+          border-left:2px solid rgba(140,190,255,.25);
+          box-shadow:inset 0 0 22px rgba(0,0,0,.7); z-index:8; }
+  #shaft::before{ content:""; position:absolute; left:50%; top:0; bottom:0; width:2px;
+                  margin-left:-1px; background:rgba(255,255,255,.13); }
+
+  #car{ position:absolute; left:5px; width:66px; height:56px; border-radius:9px;
+        background:linear-gradient(180deg,#eaf2ff,#b9cdf0);
+        box-shadow:0 0 16px rgba(120,180,255,.75), inset 0 0 0 2px #fff;
+        transform:translateY(0); transition:transform 1s ease-in-out; overflow:hidden; }
+
+  .door{ position:absolute; top:0; bottom:0; width:50%;
+         background:linear-gradient(180deg,#e3edfb,#9fb8dc);
+         border:1px solid #7f9cc4; transition:transform .45s ease; z-index:2; }
+  .door.l{ left:0; }
+  .door.r{ right:0; }
+  #car.open .door.l{ transform:translateX(-102%); }
+  #car.open .door.r{ transform:translateX(102%); }
+
+  #carDisplay{ position:absolute; top:3px; left:50%; transform:translateX(-50%); z-index:3;
+               background:#0b1220; color:#ffd166; font:700 10px/1.5 ui-monospace, monospace;
+               padding:1px 6px; border-radius:5px; border:1px solid #2c4a7d;
+               box-shadow:0 0 10px rgba(255,209,102,.5); white-space:nowrap; }
+
+  #base{ height:34px; background:linear-gradient(#3b5686,#22355a);
+         border-radius:0 0 10px 10px; border-top:3px solid #5b81bd;
+         display:flex; align-items:center; justify-content:center;
+         font-size:10px; letter-spacing:2px; color:#9dc0f5; font-weight:800; }
+</style>
+</head>
+<body>
+
+<div id="sky">
+  <div id="stars"></div>
+  <div id="moon"></div>
+  <div id="skyline"></div>
+  <div id="snow"></div>
+</div>
+
+<div id="app">
+  <header>
+    <h1>🎄 Christmas Tower 🎄</h1>
+    <p id="hint">Click a floor number. On some floors a bubble appears — type the ordinal number in words!</p>
+    <div id="taskbar">
+      <span id="task">Practise ordinal numbers: press the button 👉</span>
+      <button id="taskBtn">🎯 Give me a task</button>
+      <span id="score">⭐ 0 / 12</span>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div id="building">
+      <div id="roof"><div class="roof-star">⭐</div></div>
+      <div id="tower">
+        <div id="rows"></div>
+        <div id="shaft">
+          <div id="car">
+            <div class="door l"></div>
+            <div class="door r"></div>
+            <div id="carDisplay">1st</div>
+          </div>
+        </div>
+      </div>
+      <div id="base">MERRY CHRISTMAS</div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   1. DATA — rooms, people, floor plan
+   ========================================================= */
+const FLOOR_H = 88;
+
+const ordinal = n => {
+  const v = n % 100;
+  if (v >= 11 && v <= 13) return n + 'th';
+  return n + ({1:'st',2:'nd',3:'rd'}[n % 10] || 'th');
+};
+
+/* ---- little helpers for drawing ---- */
+const box  = (style, inner='') => `<div class="f" style="${style}">${inner}</div>`;
+const svgF = (w,h,vb,style,inner) =>
+  `<svg class="f" style="${style}" width="${w}" height="${h}" viewBox="${vb}" ` +
+  `preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+
+/* ---- the people (drawn, not emoji) ---- */
+const PALETTES = [
+  { skin:'#f2c9a0', hair:'#3b2a1e', shirt:'#e07a5f', pants:'#37474f' },
+  { skin:'#8d5524', hair:'#1b1b1b', shirt:'#4a7c9e', pants:'#2b3a45' },
+  { skin:'#e8b98a', hair:'#8b5a2b', shirt:'#6a994e', pants:'#3d405b' },
+  { skin:'#f5d0b0', hair:'#d4a017', shirt:'#9d4edd', pants:'#2f3e46' },
+  { skin:'#c68642', hair:'#111111', shirt:'#ef476f', pants:'#264653' },
+  { skin:'#ffdbac', hair:'#a0522d', shirt:'#118ab2', pants:'#073b4c' },
+  { skin:'#d9a066', hair:'#5a3a22', shirt:'#f4a261', pants:'#2b2d42' },
+  { skin:'#f7d9c4', hair:'#c9c9c9', shirt:'#3a86ff', pants:'#1d3557' },
+  { skin:'#a86b3c', hair:'#2b1b10', shirt:'#ffb703', pants:'#023047' },
+  { skin:'#f0c8a0', hair:'#7a3b1e', shirt:'#2a9d8f', pants:'#344e41' },
+  { skin:'#e0ac69', hair:'#3f2a14', shirt:'#e76f51', pants:'#1b263b' }
+];
+
+function personSVG(p, pose){
+  const sit  = pose === 'sit';
+  const wave = pose === 'wave';
+
+  const legs = sit
+    ? `<rect x="15" y="42" width="15" height="6.5" rx="3" fill="${p.pants}"/>
+       <rect x="25" y="45" width="6.5" height="14" rx="3" fill="${p.pants}"/>
+       <rect x="23" y="57" width="11" height="5" rx="2.5" fill="#26313f"/>`
+    : `<rect x="15" y="42" width="6.5" height="17" rx="3" fill="${p.pants}"/>
+       <rect x="22.5" y="42" width="6.5" height="17" rx="3" fill="${p.pants}"/>
+       <rect x="12.5" y="57" width="10.5" height="5" rx="2.5" fill="#26313f"/>
+       <rect x="21.5" y="57" width="10.5" height="5" rx="2.5" fill="#26313f"/>`;
+
+  const armL = `<rect x="8" y="26" width="6" height="16" rx="3" fill="${p.shirt}"/>
+                <circle cx="11" cy="43" r="3.3" fill="${p.skin}"/>`;
+  const armR = wave
+    ? `<g transform="rotate(-22 33 28)">
+         <rect x="30" y="10" width="6" height="18" rx="3" fill="${p.shirt}"/>
+         <circle cx="33" cy="9" r="3.3" fill="${p.skin}"/>
+       </g>`
+    : `<rect x="30" y="26" width="6" height="16" rx="3" fill="${p.shirt}"/>
+       <circle cx="33" cy="43" r="3.3" fill="${p.skin}"/>`;
+
+  return `<svg width="32" height="47" viewBox="0 0 44 64">
+    <ellipse cx="22" cy="62" rx="12" ry="2.4" fill="rgba(0,0,0,.16)"/>
+    ${legs}
+    <rect x="12" y="23" width="20" height="22" rx="8" fill="${p.shirt}"/>
+    ${armL}${armR}
+    <rect x="18.5" y="18" width="7" height="7" fill="${p.skin}"/>
+    <circle cx="22" cy="12" r="10" fill="${p.hair}"/>
+    <circle cx="22" cy="13" r="9.2" fill="${p.skin}"/>
+    <path d="M13 8 q9 -7 18 0 q-4 -3.2 -9 -3.2 q-5 0 -9 3.2z" fill="${p.hair}"/>
+    <circle cx="18.6" cy="13" r="1.3" fill="#2b3543"/>
+    <circle cx="25.4" cy="13" r="1.3" fill="#2b3543"/>
+    <path d="M18.6 17.6 q3.4 2.6 6.8 0" stroke="#2b3543" stroke-width="1.2"
+          fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* =========================================================
+   2. THE ROOMS — furniture drawn with CSS & SVG
+   ========================================================= */
+
+/* ---------- HALL ---------- */
+function sceneHall(){
+  return (
+    box('left:18%;bottom:5px;width:46%;height:9px;border-radius:6px;' +
+        'background:linear-gradient(180deg,#b8545a,#8c3538)') +
+
+    svgF(46,58,'0 0 46 58','right:7%;bottom:16px', `
+      <rect width="46" height="58" rx="3" fill="#7a4a2c"/>
+      <rect x="4" y="4" width="38" height="50" rx="2" fill="#9c6039"/>
+      <rect x="8" y="8" width="30" height="17" rx="1" fill="#b8784b"/>
+      <rect x="8" y="30" width="30" height="20" rx="1" fill="#b8784b"/>
+      <circle cx="37" cy="30" r="2.4" fill="#f0cc6b"/>`) +
+
+    svgF(26,26,'0 0 26 26','right:12%;bottom:44px', `
+      <circle cx="13" cy="13" r="10" fill="none" stroke="#2f7d4f" stroke-width="5"/>
+      <circle cx="13" cy="13" r="10" fill="none" stroke="#49a86e" stroke-width="2.5"
+              stroke-dasharray="3 4"/>
+      <circle cx="13" cy="22.5" r="2.2" fill="#c0392b"/>
+      <circle cx="6" cy="17" r="1.5" fill="#e0b64a"/>`) +
+
+    svgF(32,58,'0 0 32 58','left:24%;bottom:16px', `
+      <rect x="14" y="8" width="3" height="46" rx="1.5" fill="#6b4a30"/>
+      <rect x="3" y="53" width="25" height="4" rx="2" fill="#6b4a30"/>
+      <path d="M15 14 L5 10" stroke="#6b4a30" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M17 14 L27 10" stroke="#6b4a30" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M7 11 L3 27 L12 27 Z" fill="#c0392b"/>
+      <rect x="22" y="10" width="7" height="13" rx="2" fill="#2d5f8a"/>`) +
+
+    svgF(26,20,'0 0 26 20','left:54%;bottom:58px', `
+      <rect width="26" height="20" rx="2" fill="#8a6a44"/>
+      <rect x="3" y="3" width="20" height="14" fill="#cfe6f5"/>
+      <circle cx="9" cy="8" r="2.6" fill="#f0c987"/>
+      <path d="M3 17 L9 11 L15 17 Z" fill="#7fb069"/>`)
+  );
+}
+
+/* ---------- LIVING ROOM ---------- */
+function sceneLiving(){
+  return (
+    box('left:18%;bottom:4px;width:60%;height:10px;border-radius:6px;' +
+        'background:radial-gradient(ellipse at 50% 50%,#f7d9c9,#dfa892)') +
+
+    svgF(52,58,'0 0 52 58','right:3%;bottom:16px', `
+      <rect x="23" y="47" width="6" height="9" fill="#6b4423"/>
+      <path d="M26 3 L40 25 H12 Z" fill="#1f6b3d"/>
+      <path d="M26 14 L43 37 H9 Z" fill="#25804a"/>
+      <path d="M26 26 L46 48 H6 Z" fill="#2c9256"/>
+      <circle cx="17" cy="41" r="2.2" fill="#e63946"/>
+      <circle cx="33" cy="35" r="2.2" fill="#f4d35e"/>
+      <circle cx="26" cy="21" r="2" fill="#4cc9f0"/>
+      <circle cx="13" cy="31" r="1.8" fill="#f4d35e"/>
+      <circle cx="38" cy="45" r="1.8" fill="#e63946"/>
+      <path d="M26 0 l1.8 4 4.2.5 -3 3 .8 4 -3.8-2 -3.8 2 .8-4 -3-3 4.2-.5z"
+            fill="#ffd166"/>`) +
+
+    svgF(88,42,'0 0 88 42','left:22%;bottom:16px', `
+      <rect x="4" y="4" width="80" height="20" rx="7" fill="#4a6fa5"/>
+      <rect x="0" y="18" width="14" height="16" rx="6" fill="#3f6396"/>
+      <rect x="74" y="18" width="14" height="16" rx="6" fill="#3f6396"/>
+      <rect x="12" y="18" width="30" height="14" rx="5" fill="#5b83bd"/>
+      <rect x="46" y="18" width="30" height="14" rx="5" fill="#5b83bd"/>
+      <rect x="8" y="30" width="72" height="8" rx="3" fill="#3f6396"/>
+      <rect x="12" y="37" width="5" height="4" fill="#3a3226"/>
+      <rect x="71" y="37" width="5" height="4" fill="#3a3226"/>`) +
+
+    svgF(40,24,'0 0 40 24','left:26%;bottom:62px', `
+      <rect width="40" height="20" rx="2" fill="#222b36"/>
+      <rect x="3" y="3" width="34" height="14" rx="1" fill="#8fd8ec"/>
+      <rect x="16" y="20" width="8" height="4" fill="#222b36"/>`)
+  );
+}
+
+/* ---------- KITCHEN ---------- */
+function sceneKitchen(){
+  return (
+    box('left:20%;bottom:58px;width:38%;height:18px;border:1px solid #b6c8d8;border-radius:3px;' +
+        'background:linear-gradient(180deg,#f4f8fc,#d9e5f0)') +
+    box('left:38.8%;bottom:59px;width:1px;height:16px;background:#b6c8d8') +
+
+    box('left:20%;bottom:16px;width:38%;height:30px;border-radius:2px;' +
+        'background:linear-gradient(180deg,#eef4f9,#cfdbe6);border-top:4px solid #9fb3c4') +
+    box('left:24%;bottom:36px;width:24px;height:8px;background:#93a9bb;border-radius:2px') +
+    box('left:26%;bottom:43px;width:2px;height:5px;background:#93a9bb') +
+
+    box('left:60%;bottom:16px;width:20%;height:32px;border-radius:3px;' +
+        'background:linear-gradient(180deg,#e8eef3,#c5d1dc)') +
+    box('left:60%;bottom:46px;width:20%;height:3px;background:#aab8c6') +
+    box('left:63%;bottom:30px;width:14%;height:5px;background:#5b6b7a;border-radius:2px') +
+
+    box('right:4%;bottom:16px;width:30px;height:56px;border:1px solid #b0c0cf;border-radius:4px;' +
+        'background:linear-gradient(180deg,#f5f9fc,#ccd9e5)') +
+    box('right:4%;bottom:44px;width:30px;height:2px;background:#b0c0cf') +
+    box('right:calc(4% + 24px);bottom:48px;width:2px;height:9px;background:#a8b8c6')
+  );
+}
+
+/* ---------- LAUNDRY ROOM ---------- */
+function sceneLaundry(){
+  return (
+    box('left:20%;bottom:60px;width:36%;height:5px;background:#b98b5e;border-radius:2px') +
+    box('left:23%;bottom:65px;width:6px;height:11px;background:#7fb069;border-radius:2px') +
+    box('left:31%;bottom:65px;width:6px;height:9px;background:#e07a5f;border-radius:2px') +
+    box('left:39%;bottom:65px;width:6px;height:12px;background:#4a7c9e;border-radius:2px') +
+
+    box('left:22%;bottom:16px;width:38px;height:38px;border:1px solid #b3c2d0;border-radius:4px;' +
+        'background:linear-gradient(180deg,#f3f7fb,#d3dee9)') +
+    box('left:calc(22% + 9px);bottom:24px;width:20px;height:20px;border-radius:50%;' +
+        'background:#c8d5e1;border:2px solid #9fb0c0') +
+    box('left:calc(22% + 13px);bottom:28px;width:12px;height:12px;border-radius:50%;background:#8fa9c0') +
+
+    box('left:44%;bottom:16px;width:38px;height:38px;border:1px solid #b3c2d0;border-radius:4px;' +
+        'background:linear-gradient(180deg,#f3f7fb,#d3dee9)') +
+    box('left:calc(44% + 9px);bottom:24px;width:20px;height:20px;border-radius:50%;' +
+        'background:#c8d5e1;border:2px solid #9fb0c0') +
+
+    box('right:10%;bottom:16px;width:28px;height:20px;' +
+        'background:#c9a227;border-radius:2px 2px 8px 8px')
+  );
+}
+
+/* ---------- BEDROOM ---------- */
+function sceneBedroom(){
+  return (
+    box('left:52%;bottom:60px;width:34%;height:24px;border:3px solid #f3e6cf;border-radius:2px;' +
+        'background:linear-gradient(180deg,#0e2a52,#2a5a92)') +
+    box('left:67%;bottom:63px;width:2px;height:18px;background:#f3e6cf') +
+    box('left:49%;bottom:58px;width:7px;height:30px;background:#b8455e;border-radius:2px') +
+    box('left:86%;bottom:58px;width:7px;height:30px;background:#b8455e;border-radius:2px') +
+
+    box('left:26%;bottom:16px;width:26px;height:22px;background:#8a5a34;border-radius:2px') +
+    box('left:26%;bottom:24px;width:26px;height:1px;background:#6b4423') +
+
+    svgF(20,26,'0 0 20 26','left:29%;bottom:38px', `
+      <path d="M2 12 L18 12 L14 2 L6 2 Z" fill="#f4d35e"/>
+      <rect x="9" y="12" width="2" height="12" fill="#8a6a44"/>`) +
+
+    svgF(112,48,'0 0 112 48','right:3%;bottom:16px', `
+      <rect x="0" y="4" width="14" height="38" rx="3" fill="#6b4a30"/>
+      <rect x="10" y="20" width="102" height="20" rx="4" fill="#f6f6f8"/>
+      <rect x="12" y="27" width="98" height="14" rx="4" fill="#c94f5f"/>
+      <rect x="16" y="15" width="24" height="12" rx="4" fill="#ffffff"/>
+      <rect x="10" y="38" width="102" height="5" rx="2" fill="#8a6a44"/>
+      <rect x="12" y="43" width="5" height="4" fill="#6b4a30"/>
+      <rect x="105" y="43" width="5" height="4" fill="#6b4a30"/>`)
+  );
+}
+
+/* ---------- DINING ROOM ---------- */
+function sceneDining(){
+  return (
+    svgF(40,28,'0 0 40 28','left:40%;bottom:64px', `
+      <rect x="19" y="0" width="2" height="12" fill="#c9a227"/>
+      <path d="M4 12 L36 12 L30 22 L10 22 Z" fill="#e0b64a"/>
+      <circle cx="12" cy="25" r="2" fill="#fff3c4"/>
+      <circle cx="20" cy="25" r="2" fill="#fff3c4"/>
+      <circle cx="28" cy="25" r="2" fill="#fff3c4"/>`) +
+
+    box('right:3%;bottom:16px;width:34px;height:24px;background:#8a5a34;border-radius:2px') +
+    box('right:3%;bottom:28px;width:34px;height:1px;background:#6b4423') +
+
+    svgF(122,46,'0 0 122 46','left:22%;bottom:16px', `
+      <rect x="14" y="0" width="8" height="16" rx="3" fill="#7a4a2c"/>
+      <rect x="100" y="0" width="8" height="16" rx="3" fill="#7a4a2c"/>
+      <rect x="0" y="12" width="122" height="7" rx="3" fill="#8a5a34"/>
+      <rect x="10" y="19" width="6" height="24" fill="#6b4423"/>
+      <rect x="106" y="19" width="6" height="24" fill="#6b4423"/>
+      <ellipse cx="34" cy="12" rx="8" ry="2.6" fill="#f2f2f5"/>
+      <ellipse cx="88" cy="12" rx="8" ry="2.6" fill="#f2f2f5"/>
+      <rect x="60" y="2" width="3" height="10" fill="#f4d35e"/>
+      <circle cx="61.5" cy="1" r="1.8" fill="#ffb703"/>`)
+  );
+}
+
+/* ---------- STUDY ---------- */
+function sceneStudy(){
+  return (
+    svgF(26,34,'0 0 26 34','left:1%;bottom:16px', `
+      <rect x="2" y="0" width="6" height="18" rx="3" fill="#5d3820"/>
+      <rect x="2" y="16" width="22" height="5" rx="2" fill="#7a4a2c"/>
+      <rect x="4" y="21" width="4" height="13" fill="#5d3820"/>
+      <rect x="18" y="21" width="4" height="13" fill="#5d3820"/>`) +
+
+    svgF(46,64,'0 0 46 64','right:3%;bottom:16px', `
+      <rect width="46" height="64" rx="2" fill="#7a4a2c"/>
+      <rect x="3" y="3" width="40" height="58" fill="#5d3820"/>
+      <rect x="3" y="20" width="40" height="3" fill="#7a4a2c"/>
+      <rect x="3" y="38" width="40" height="3" fill="#7a4a2c"/>
+      <rect x="6" y="7" width="6" height="13" fill="#e07a5f"/>
+      <rect x="13" y="9" width="5" height="11" fill="#4a7c9e"/>
+      <rect x="19" y="6" width="7" height="14" fill="#f4d35e"/>
+      <rect x="27" y="10" width="5" height="10" fill="#6a994e"/>
+      <rect x="6" y="26" width="7" height="12" fill="#9d4edd"/>
+      <rect x="14" y="28" width="5" height="10" fill="#e76f51"/>
+      <rect x="20" y="25" width="6" height="13" fill="#2a9d8f"/>`) +
+
+    svgF(96,56,'0 0 96 56','left:24%;bottom:16px', `
+      <rect x="0" y="24" width="96" height="6" rx="2" fill="#8a5a34"/>
+      <rect x="6" y="30" width="5" height="26" fill="#6b4423"/>
+      <rect x="85" y="30" width="5" height="26" fill="#6b4423"/>
+      <rect x="34" y="0" width="30" height="20" rx="2" fill="#222b36"/>
+      <rect x="37" y="3" width="24" height="14" fill="#8fd8ec"/>
+      <rect x="46" y="20" width="6" height="6" fill="#222b36"/>
+      <rect x="66" y="16" width="12" height="8" rx="1" fill="#f4d35e"/>`)
+  );
+}
+
+/* ---------- PLAY ROOM ---------- */
+function scenePlay(){
+  return (
+    box('left:22%;bottom:16px;width:48px;height:26px;border-radius:3px;' +
+        'background:linear-gradient(180deg,#e07a5f,#c9644a)') +
+    box('left:22%;bottom:38px;width:48px;height:6px;background:#b0533c;border-radius:3px') +
+
+    box('left:39%;bottom:16px;width:12px;height:12px;background:#4a7c9e;border-radius:2px') +
+    box('left:39%;bottom:28px;width:12px;height:12px;background:#f4d35e;border-radius:2px') +
+    box('left:51%;bottom:16px;width:12px;height:12px;background:#6a994e;border-radius:2px') +
+
+    box('right:34%;bottom:16px;width:16px;height:16px;border-radius:50%;' +
+        'background:radial-gradient(circle at 32% 28%,#ffd166,#e07a5f)') +
+
+    svgF(26,30,'0 0 26 30','right:16%;bottom:16px', `
+      <circle cx="6" cy="7" r="3.5" fill="#a9744f"/>
+      <circle cx="20" cy="7" r="3.5" fill="#a9744f"/>
+      <circle cx="13" cy="8" r="6" fill="#c08a63"/>
+      <rect x="6" y="13" width="14" height="12" rx="5" fill="#c08a63"/>
+      <circle cx="11" cy="7" r="1" fill="#3b2a1e"/>
+      <circle cx="15" cy="7" r="1" fill="#3b2a1e"/>
+      <ellipse cx="13" cy="10" rx="1.6" ry="1.2" fill="#3b2a1e"/>`)
+  );
+}
+
+/* ---------- BATHROOM ---------- */
+function sceneBathroom(){
+  return (
+    box('left:0;right:0;top:0;bottom:20px;opacity:.7;' +
+        'background-image:linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px),' +
+        'linear-gradient(0deg,rgba(255,255,255,.5) 1px,transparent 1px);' +
+        'background-size:20px 20px') +
+
+    box('left:24%;bottom:54px;width:26px;height:24px;border:2px solid #cfe3e8;border-radius:3px;' +
+        'background:linear-gradient(135deg,#e6f6fa,#a9d4de)') +
+    box('left:22%;bottom:16px;width:34px;height:16px;border-radius:4px 4px 8px 8px;' +
+        'background:linear-gradient(180deg,#ffffff,#d9e6ea)') +
+    box('left:24%;bottom:30px;width:30px;height:4px;background:#bcd3d9;border-radius:2px') +
+
+    svgF(102,38,'0 0 102 38','right:3%;bottom:16px', `
+      <rect x="0" y="12" width="102" height="22" rx="10" fill="#f7fbfc"/>
+      <rect x="4" y="14" width="94" height="14" rx="7" fill="#bfe3ec"/>
+      <rect x="0" y="10" width="102" height="6" rx="3" fill="#e4eef1"/>
+      <rect x="8" y="4" width="4" height="8" fill="#b9c9cf"/>
+      <path d="M10 4 q10 -6 20 0" stroke="#b9c9cf" stroke-width="3"
+            fill="none" stroke-linecap="round"/>`) +
+
+    box('left:38%;bottom:6px;width:40px;height:8px;background:#8ecae6;border-radius:4px')
+  );
+}
+
+/* ---------- ATTIC ---------- */
+function sceneAttic(){
+  return (
+    `<svg class="f" style="left:0;right:0;top:0" width="100%" height="26"
+          viewBox="0 0 200 26" preserveAspectRatio="none">
+       <path d="M0 26 L0 9 L100 0 L200 9 L200 26 Z" fill="#4a3a2c"/>
+       <path d="M0 26 L0 9 L100 0 L200 9 L200 26 Z" fill="none"
+             stroke="#33261c" stroke-width="2"/>
+     </svg>` +
+
+    box('right:8%;bottom:44px;width:34px;height:26px;border:3px solid #6b5541;border-radius:2px;' +
+        'background:linear-gradient(180deg,#122a4a,#2a5a92)') +
+    box('right:calc(8% + 16px);bottom:46px;width:2px;height:22px;background:#6b5541') +
+
+    box('left:24%;bottom:16px;width:34px;height:26px;background:#c8a97e;border-radius:2px') +
+    box('left:26%;bottom:42px;width:26px;height:20px;background:#b3926a;border-radius:2px') +
+    box('left:60%;bottom:16px;width:28px;height:22px;background:#c8a97e;border-radius:2px') +
+
+    svgF(24,30,'0 0 24 30','left:44%;bottom:16px', `
+      <rect x="2" y="0" width="4" height="16" fill="#6b4a30"/>
+      <rect x="2" y="14" width="20" height="4" rx="1" fill="#8a5a34"/>
+      <rect x="3" y="18" width="3" height="12" fill="#6b4a30"/>
+      <rect x="18" y="18" width="3" height="12" fill="#6b4a30"/>`) +
+
+    box('left:6%;right:6%;bottom:62px;height:0;border-top:2px dashed rgba(255,222,150,.75)')
+  );
+}
+
+/* ---------- GARAGE ---------- */
+function sceneGarage(){
+  return (
+    box('left:14%;bottom:16px;width:62%;height:58px;border-radius:3px;' +
+        'background:linear-gradient(180deg,#b9c0cb,#8d95a3)') +
+    box('left:14%;bottom:30px;width:62%;height:1px;background:#7d8593') +
+    box('left:14%;bottom:44px;width:62%;height:1px;background:#7d8593') +
+    box('left:14%;bottom:58px;width:62%;height:1px;background:#7d8593') +
+
+    box('left:20%;bottom:60px;width:26%;height:4px;background:#8a5a34;border-radius:2px') +
+    box('left:23%;bottom:56px;width:3px;height:10px;background:#5b6b7a') +
+    box('left:30%;bottom:56px;width:3px;height:12px;background:#c0392b') +
+    box('left:37%;bottom:56px;width:6px;height:8px;background:#4a7c9e;border-radius:1px') +
+
+    svgF(96,44,'0 0 96 44','right:4%;bottom:16px', `
+      <rect x="2" y="18" width="92" height="16" rx="6" fill="#c0392b"/>
+      <path d="M24 18 L34 4 H64 L74 18 Z" fill="#c0392b"/>
+      <path d="M30 16 L37 7 H47 V16 Z" fill="#8fd8ec"/>
+      <path d="M51 16 V7 H61 L68 16 Z" fill="#8fd8ec"/>
+      <circle cx="26" cy="34" r="8" fill="#22282f"/>
+      <circle cx="26" cy="34" r="3" fill="#7a8592"/>
+      <circle cx="72" cy="34" r="8" fill="#22282f"/>
+      <circle cx="72" cy="34" r="3" fill="#7a8592"/>`)
+  );
+}
+
+/* =========================================================
+   3. ROOM CONFIG  (no room names shown — only furniture)
+   ========================================================= */
+const ROOMS = {
+  hall:     { wall:['#f7ead6','#e6d0b2'], floor:['#c08a58','#a4713f'],
+              px:7,  pose:'wave',  scene:sceneHall,
+              say:"I'm hanging up the Christmas wreath!" },
+  living:   { wall:['#ffe0e6','#ffc2d1'], floor:['#c98d63','#a9714a'],
+              px:6,  pose:'stand', scene:sceneLiving,
+              say:"I'm decorating the Christmas tree!" },
+  kitchen:  { wall:['#ffeccd','#ffd9a0'], floor:['#d9d2c5','#bdb5a5'],
+              px:4,  pose:'stand', scene:sceneKitchen,
+              say:"I'm baking Christmas cookies!" },
+  laundry:  { wall:['#e4eff8','#c8dcee'], floor:['#cfd8e0','#aeb9c4'],
+              px:4,  pose:'stand', scene:sceneLaundry,
+              say:"I'm washing the clothes." },
+  bedroom:  { wall:['#e2e6ff','#c8cffb'], floor:['#c9a37a','#a88359'],
+              px:8,  pose:'stand', scene:sceneBedroom,
+              say:"I'm getting ready for bed." },
+  dining:   { wall:['#ece0ff','#d6c2ff'], floor:['#b98a5e','#96693f'],
+              px:5,  pose:'stand', scene:sceneDining,
+              say:"I'm setting the table for dinner." },
+  study:    { wall:['#dff0df','#c2dfc2'], floor:['#b9a48c','#96826b'],
+              px:8,  pose:'sit',   scene:sceneStudy,
+              say:"I'm doing my homework." },
+  play:     { wall:['#fff6c9','#ffe680'], floor:['#d9b382','#b8955f'],
+              px:5,  pose:'sit',   scene:scenePlay,
+              say:"I'm playing with my new toys!" },
+  bathroom: { wall:['#d6f6f9','#b5e9ef'], floor:['#dfe7ec','#bcc9d1'],
+              px:5,  pose:'stand', scene:sceneBathroom,
+              say:"I'm brushing my teeth!" },
+  attic:    { wall:['#8f7a63','#6d5a47'], floor:['#6b5541','#54422f'],
+              px:9,  pose:'stand', scene:sceneAttic,
+              say:"I'm looking for the Christmas decorations!" },
+  garage:   { wall:['#cfd1d9','#a9adba'], floor:['#8d9199','#71757c'],
+              px:5,  pose:'stand', scene:sceneGarage,
+              say:"I'm washing the car." }
+};
+
+const ROOM_ORDER = [
+  'hall','living','kitchen','laundry','bedroom',
+  'dining','study','play','bathroom','living','kitchen',
+  'bedroom','hall','dining','living','kitchen','bedroom',
+  'bathroom','laundry','study','play'
+];
+
+/* 23 unique names — one per home, never repeated */
+const NAMES = [
+  'Mr. Fitzgerald',
+  'Olivia','Noah','Amelia','Liam','Sophie','Ethan','Mia',
+  'Lucas','Grace','Daniel','Chloe','Oliver','Isabella',
+  'Jack','Emily','Henry','Zoe','Samuel','Ruby','Thomas',
+  'Anna',
+  'Mr. Kowalski'
+];
+
+/* top → bottom : attic, 21st … 1st, garage */
+const floorPlan = [{ id:'attic', type:'attic', label:'Attic', name:NAMES[0] }];
+for (let n = 21; n >= 1; n--) {
+  floorPlan.push({
+    id:'f'+n, n, type:ROOM_ORDER[n-1], label:ordinal(n),
+    name:NAMES[22 - n + 1]
+  });
+}
+floorPlan.push({ id:'garage', type:'garage', label:'Garage', name:NAMES[22] });
+
+const floorIndexOf = n => 22 - n;
+
+/* =========================================================
+   4. ORDINAL-SPELLING QUIZ DATA
+   ========================================================= */
+const ORDINAL_WORDS = {
+  1:'first',      2:'second',      3:'third',       4:'fourth',
+  5:'fifth',      6:'sixth',       7:'seventh',     8:'eighth',
+  9:'ninth',      10:'tenth',      11:'eleventh',   12:'twelfth',
+  13:'thirteenth',14:'fourteenth', 15:'fifteenth',  16:'sixteenth',
+  17:'seventeenth',18:'eighteenth',19:'nineteenth', 20:'twentieth',
+  21:'twenty-first'
+};
+
+/* floors where the spelling bubble appears */
+const QUIZ_FLOORS = [2,3,5,8,9,11,12,13,15,17,20,21];
+
+const solved = new Set();          /* floor numbers already spelled correctly */
+const tries  = {};                 /* wrong attempts per row */
+let quizActive = null;             /* index of the row with an open quiz */
+
+const norm = s => s.toLowerCase().trim()
+                   .replace(/[–—−]/g,'-')
+                   .replace(/\s+/g,' ');
+
+const answerFor = n => norm(ORDINAL_WORDS[n]).replace(/-/g,' ');
+
+function hintPattern(word){
+  return word.split(' ').map(w => w[0] + '_'.repeat(Math.max(0, w.length - 1))).join('  ');
+}
+
+/* =========================================================
+   5. BACKGROUND DECOR
+   ========================================================= */
+(function makeStars(){
+  const s = document.getElementById('stars');
+  const sh = [];
+  for (let i = 0; i < 130; i++) {
+    const x = (Math.random()*100).toFixed(2);
+    const y = (Math.random()*62).toFixed(2);
+    sh.push(`${x}vw ${y}vh 0 ${Math.random() < .3 ? 1 : 0}px rgba(255,255,255,${(0.5+Math.random()*0.5).toFixed(2)})`);
+  }
+  s.style.boxShadow = sh.join(',');
+})();
+
+(function makeSkyline(){
+  const wrap = document.getElementById('skyline');
+  const heights = [200,300,160,360,240,420,180,320,260,380,220,340,190,280];
+  heights.forEach((h, i) => {
+    const b = document.createElement('div');
+    b.className = 'bg-b';
+    b.style.height = h + 'px';
+    b.style.width = (38 + Math.random()*44) + 'px';
+    b.style.left = (i * 7.2) + '%';
+    b.style.opacity = (0.55 + Math.random()*0.45).toFixed(2);
+    b.style.backgroundSize = (10 + Math.random()*7) + 'px ' + (12 + Math.random()*7) + 'px';
+    wrap.appendChild(b);
+  });
+})();
+
+(function makeSnow(){
+  const wrap = document.getElementById('snow');
+  for (let i = 0; i < 70; i++) {
+    const f = document.createElement('i');
+    f.className = 'flake';
+    const size = 2 + Math.random()*3;
+    f.style.width = f.style.height = size + 'px';
+    f.style.left = (Math.random()*100) + '%';
+    f.style.opacity = (0.3 + Math.random()*0.7).toFixed(2);
+    f.style.animationDuration = (6 + Math.random()*9).toFixed(2) + 's';
+    f.style.animationDelay = (-Math.random()*15).toFixed(2) + 's';
+    wrap.appendChild(f);
+  }
+})();
+
+/* =========================================================
+   6. AUDIO (Web Audio API — no files needed)
+   ========================================================= */
+let actx = null, noiseBuf = null, humNodes = null;
+
+function unlockAudio(){
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+
+function tone(freq, dur, type, vol, delay, freq2){
+  const a = unlockAudio(); if (!a) return;
+  const t0 = a.currentTime + (delay || 0);
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(t0); o.stop(t0 + dur + 0.06);
+}
+
+const beep      = () => tone(1000, 0.07, 'square', 0.055);
+const ding      = () => { tone(1318.5, 0.55, 'sine', 0.14, 0); tone(1046.5, 0.8, 'sine', 0.12, 0.14); };
+const wrongBuzz = () => { tone(196, 0.13, 'sawtooth', 0.07, 0);
+                          tone(155, 0.20, 'sawtooth', 0.07, 0.13); };
+const fanfare   = () => { tone(1046.5, 0.14, 'sine', 0.10, 0);
+                          tone(1318.5, 0.14, 'sine', 0.10, 0.14);
+                          tone(1568.0, 0.30, 'sine', 0.10, 0.28); };
+
+function getNoise(){
+  const a = unlockAudio(); if (!a) return null;
+  if (noiseBuf) return noiseBuf;
+  const len = Math.floor(a.sampleRate * 2);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random()*2 - 1;
+    last = (last + 0.025*w) / 1.025;
+    d[i] = last * 3.2;
+  }
+  noiseBuf = buf;
+  return buf;
+}
+
+function startHum(goingUp){
+  const a = unlockAudio(); if (!a) return;
+  stopHum();
+  const now = a.currentTime;
+
+  const src = a.createBufferSource();
+  src.buffer = getNoise(); src.loop = true;
+
+  const filt = a.createBiquadFilter();
+  filt.type = 'lowpass'; filt.frequency.value = 480;
+
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.16, now + 0.3);
+
+  const osc = a.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(goingUp ? 68 : 96, now);
+  osc.frequency.linearRampToValueAtTime(goingUp ? 96 : 68, now + 1.4);
+
+  const og = a.createGain();
+  og.gain.setValueAtTime(0.0001, now);
+  og.gain.exponentialRampToValueAtTime(0.09, now + 0.3);
+
+  src.connect(filt); filt.connect(g); g.connect(a.destination);
+  osc.connect(og); og.connect(a.destination);
+
+  src.start(now); osc.start(now);
+  humNodes = { src, osc, g, og };
+}
+
+function stopHum(){
+  if (!humNodes || !actx) return;
+  const { src, osc, g, og } = humNodes;
+  humNodes = null;
+  const now = actx.currentTime;
+  try {
+    g.gain.cancelScheduledValues(now);
+    g.gain.setTargetAtTime(0.0001, now, 0.07);
+    og.gain.cancelScheduledValues(now);
+    og.gain.setTargetAtTime(0.0001, now, 0.07);
+    src.stop(now + 0.4);
+    osc.stop(now + 0.4);
+  } catch(e) { /* already stopped */ }
+}
+
+/* =========================================================
+   7. BUILD THE TOWER
+   ========================================================= */
+const rowsEl   = document.getElementById('rows');
+const stage    = document.getElementById('stage');
+const car      = document.getElementById('car');
+const carDisp  = document.getElementById('carDisplay');
+const scoreEl  = document.getElementById('score');
+
+const bubbleEls = [], roomEls = [], numEls = [], quizEls = [];
+
+floorPlan.forEach((f, i) => {
+  const def = ROOMS[f.type];
+  const pal = PALETTES[i % PALETTES.length];
+
+  const row = document.createElement('div');
+  row.className = 'row';
+
+  /* --- number button --- */
+  const numCell = document.createElement('div');
+  numCell.className = 'numcell';
+  const btn = document.createElement('button');
+  btn.className = 'num' + (f.n ? '' : ' small');
+  btn.textContent = f.label;
+  btn.title = f.n ? 'Go to the ' + ordinal(f.n) + ' floor' : 'Go to the ' + f.label;
+  btn.addEventListener('click', () => goTo(i));
+  numCell.appendChild(btn);
+
+  /* --- room --- */
+  const room = document.createElement('div');
+  room.className = 'room';
+  room.style.setProperty('--w1', def.wall[0]);
+  room.style.setProperty('--w2', def.wall[1]);
+  room.style.setProperty('--f1', def.floor[0]);
+  room.style.setProperty('--f2', def.floor[1]);
+
+  room.innerHTML =
+    '<div class="wall"></div>' +
+    '<div class="flr"></div>' +
+    def.scene() +
+    `<div class="char" style="left:${def.px}%;bottom:14px">${personSVG(pal, def.pose)}</div>` +
+    `<div class="tag">${f.name}</div>` +
+    '<div class="lights"></div>' +
+    '<div class="bubble"></div>' +
+    '<div class="quiz">' +
+      '<div class="qtitle"></div>' +
+      '<div class="qrow">' +
+        '<input class="qin" type="text" placeholder="type in words…" ' +
+               'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
+        '<button class="qbtn" type="button">✓</button>' +
+      '</div>' +
+      '<div class="qhint"></div>' +
+    '</div>';
+
+  room.addEventListener('click', () => goTo(i));
+
+  /* keep quiz interaction from triggering the room click */
+  const quiz = room.querySelector('.quiz');
+  quiz.addEventListener('click', e => e.stopPropagation());
+  const inp = quiz.querySelector('.qin');
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); submitQuiz(i); }
+  });
+  quiz.querySelector('.qbtn').addEventListener('click', e => {
+    e.stopPropagation(); submitQuiz(i);
+  });
+
+  row.appendChild(numCell);
+  row.appendChild(room);
+  rowsEl.appendChild(row);
+
+  bubbleEls[i] = room.querySelector('.bubble');
+  roomEls[i]  = room;
+  numEls[i]   = btn;
+  quizEls[i]  = quiz;
+});
+
+/* =========================================================
+   8. HELPERS
+   ========================================================= */
+function setDisplay(i){
+  i = Math.max(0, Math.min(floorPlan.length - 1, i));
+  carDisp.textContent = floorPlan[i].label;
+}
+
+function setCarPosition(i, animate, dur){
+  const y = i * FLOOR_H + 4;
+  if (!animate) {
+    car.style.transition = 'none';
+    car.style.transform = `translateY(${y}px)`;
+    void car.offsetWidth;
+    car.style.transition = '';
+  } else {
+    car.style.transition = `transform ${dur}s cubic-bezier(.42,0,.28,1)`;
+    car.style.transform = `translateY(${y}px)`;
+  }
+}
+
+function scrollToRow(i, smooth){
+  const row = rowsEl.children[i];
+  if (!row) return;
+  const r = row.getBoundingClientRect();
+  const s = stage.getBoundingClientRect();
+  const top = stage.scrollTop + (r.top - s.top) - stage.clientHeight/2 + r.height/2;
+  stage.scrollTo({ top, behavior: smooth === false ? 'auto' : 'smooth' });
+}
+
+function highlight(i){
+  numEls.forEach((b, k) => b.classList.toggle('current', k === i));
+  roomEls.forEach((r, k) => r.classList.toggle('active', k === i));
+}
+
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function showBubble(i, text, ms){
+  const b = bubbleEls[i];
+  if (!b) return;
+  b.innerHTML = text;
+  b.classList.add('show');
+  clearTimeout(b._t);
+  if (ms) b._t = setTimeout(() => b.classList.remove('show'), ms);
+}
+
+function hideBubble(i){
+  const b = bubbleEls[i];
+  if (b) { clearTimeout(b._t); b.classList.remove('show'); }
+}
+
+const GREETINGS = ['Hello!', 'Hi there!', 'Merry Christmas!', 'Hello, come in!', 'Welcome!'];
+const GOODBYES  = ['Bye! 👋', 'See you! 👋', 'Bye-bye!', 'See you later!', 'Merry Christmas! 🎄'];
+
+const helloText   = i => `<b>${floorPlan[i].name}:</b> ${pick(GREETINGS)} ${ROOMS[floorPlan[i].type].say}`;
+const goodbyeText = i => `<b>${floorPlan[i].name}:</b> ${pick(GOODBYES)}`;
+
+/* =========================================================
+   9. THE ORDINAL-SPELLING QUIZ
+   ========================================================= */
+function openQuiz(i){
+  const n = floorPlan[i].n;
+  quizActive = i;
+  tries[i] = 0;
+
+  const q = quizEls[i];
+  q.classList.remove('ok');
+  q.querySelector('.qtitle').innerHTML =
+    'Write in words: <b>' + ordinal(n) + '</b>';
+  q.querySelector('.qrow').style.display = '';
+  q.querySelector('.qhint').textContent = '';
+
+  const inp = q.querySelector('.qin');
+  inp.value = '';
+  inp.classList.remove('bad');
+
+  q.classList.add('show');
+  setTimeout(() => {
+    if (quizActive === i) inp.focus({ preventScroll: true });
+  }, 260);
+}
+
+function closeQuiz(i){
+  if (quizActive === i) quizActive = null;
+  const q = quizEls[i];
+  if (q) q.classList.remove('show', 'ok');
+}
+
+function submitQuiz(i){
+  if (quizActive !== i) return;
+
+  const n = floorPlan[i].n;
+  if (solved.has(n)) return;
+
+  const q    = quizEls[i];
+  const inp  = q.querySelector('.qin');
+  const hint = q.querySelector('.qhint');
+
+  const typed = norm(inp.value).replace(/-/g, ' ');
+  if (!typed) {
+    inp.classList.add('bad');
+    setTimeout(() => inp.classList.remove('bad'), 400);
+    return;
+  }
+
+  const correct = answerFor(n);
+
+  if (typed === correct || typed.replace(/ /g, '') === correct.replace(/ /g, '')) {
+    /* ---------- CORRECT ---------- */
+    solved.add(n);
+    numEls[i].classList.add('done');
+    updateScore();
+
+    q.classList.add('ok');
+    q.querySelector('.qtitle').innerHTML =
+      '✅ Yes! <b>' + ORDINAL_WORDS[n].replace('-', ' ') + '</b>';
+    q.querySelector('.qrow').style.display = 'none';
+    hint.textContent = '';
+
+    ding(); fanfare();
+
+    setTimeout(() => {
+      closeQuiz(i);
+      if (current === i) showBubble(i, helloText(i), 5600);
+    }, 1500);
+
+  } else {
+    /* ---------- WRONG ---------- */
+    tries[i] = (tries[i] || 0) + 1;
+    wrongBuzz();
+
+    inp.classList.add('bad');
+    setTimeout(() => inp.classList.remove('bad'), 360);
+    inp.select();
+
+    if (tries[i] >= 2) {
+      hint.textContent = hintPattern(ORDINAL_WORDS[n].replace('-', ' '));
+      q.querySelector('.qtitle').innerHTML =
+        'Not quite… try again: <b>' + ordinal(n) + '</b>';
+    }
+  }
+}
+
+function updateScore(){
+  scoreEl.textContent = '⭐ ' + solved.size + ' / ' + QUIZ_FLOORS.length;
+}
+
+/* =========================================================
+   10. THE LIFT
+   ========================================================= */
+let current = floorIndexOf(1);
+let busy = false;
+
+function goTo(target){
+  unlockAudio();
+  if (busy) return;
+
+  if (target === current) {
+    if (quizActive !== null) return;      /* don't cover an open quiz */
+    showBubble(current, helloText(current), 4200);
+    highlight(current);
+    return;
+  }
+
+  /* close any open quiz before leaving */
+  if (quizActive !== null) closeQuiz(quizActive);
+  hideBubble(current);
+
+  busy = true;
+  const from = current;
+  const dist = Math.abs(target - from);
+  const dur  = Math.min(3.0, 0.6 + dist * 0.18);
+
+  beep();
+
+  showBubble(from, goodbyeText(from), 2400);
+  roomEls[from].classList.remove('active');
+
+  car.classList.remove('open');
+
+  setTimeout(() => {
+    startHum(target > from);
+
+    setCarPosition(target, true, dur);
+    scrollToRow(target);
+    animateDisplay(from, target, dur);
+
+    setTimeout(() => {
+      stopHum();
+      setCarPosition(target, false);
+      current = target;
+      busy = false;
+      highlight(target);
+      ding();
+      car.classList.add('open');
+
+      setTimeout(() => {
+        checkTask(target);
+
+        const n = floorPlan[target].n;
+        if (QUIZ_FLOORS.includes(n) && !solved.has(n)) {
+          openQuiz(target);                 /* ⬅️ spelling bubble appears */
+        } else {
+          showBubble(target, helloText(target), 5600);
+        }
+      }, 380);
+    }, dur * 1000 + 90);
+  }, 750);
+}
+
+function animateDisplay(from, to, dur){
+  const t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1, (t - t0) / (dur * 1000));
+    setDisplay(Math.round(from + (to - from) * k));
+    if (k < 1) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+/* =========================================================
+   11. ORDINAL-NUMBER CHALLENGE (header task)
+   ========================================================= */
+const taskEl  = document.getElementById('task');
+const taskBtn = document.getElementById('taskBtn');
+let taskFloor = null, taskTimer = null;
+
+function newTask(){
+  clearTimeout(taskTimer);
+  taskFloor = 1 + Math.floor(Math.random() * 21);
+  taskEl.classList.remove('ok');
+  taskEl.textContent = `🎯 Go to the ${ordinal(taskFloor)} floor!`;
+}
+
+function checkTask(index){
+  if (taskFloor === null) return;
+  if (floorPlan[index].n === taskFloor) {
+    taskEl.classList.add('ok');
+    taskEl.textContent = `✅ Yes! This is the ${ordinal(taskFloor)} floor. Well done! 🎉`;
+    taskFloor = null;
+    taskTimer = setTimeout(newTask, 2600);
+  }
+}
+
+taskBtn.addEventListener('click', () => { unlockAudio(); newTask(); });
+
+/* =========================================================
+   12. START
+   ========================================================= */
+setCarPosition(current, false);
+setDisplay(current);
+highlight(current);
+car.classList.add('open');
+updateScore();
+
+setTimeout(() => {
+  scrollToRow(current, false);
+  showBubble(current, helloText(current), 5000);
+}, 350);
+</script>
+</body>
+</html>
